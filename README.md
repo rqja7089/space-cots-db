@@ -45,27 +45,42 @@ Part ──< Alternate >── Part (alternate)
 Part ──< PartSupplier >── Supplier
 ```
 
-## 로컬 실행 (스키마 승인 후)
+## 로컬 실행
 
 ```bash
-# 1) DB
 docker compose up -d
-
-# 2) 환경변수
 cp .env.example .env
+npx prisma migrate dev
+npm run db:seed
+npm run dev   # http://127.0.0.1:3456
+```
 
-# 3) 마이그레이션 (리뷰 승인 후)
-npx prisma migrate dev --name init
+> Windows에서 3000번대 포트가 Hyper-V에 예약된 경우 `3456`을 사용합니다.
 
-# 4) 앱
+## API (Step 2)
+
+Dev auth: `DEV_AUTH_BYPASS=true` (default in `.env.example`) or login headers.
+
+| Method | Path | 설명 |
+|--------|------|------|
+| GET/POST | `/api/parts` | 목록(검색·필터·페이지)·생성 |
+| GET/PATCH/DELETE | `/api/parts/:id` | 상세·수정·삭제 |
+| GET | `/api/parts/compare?ids=` | 2~4개 비교 |
+| GET/POST | `/api/parts/export` · `/api/parts/import` | xlsx |
+| GET/PUT | `/api/parts/:id/qualification` | 우주 적합성 |
+| GET/POST | `/api/parts/:id/heritage` | 비행 이력 |
+| GET/POST | `/api/parts/:id/test-reports` | 시험 성적서 |
+| GET/POST | `/api/parts/:id/alternates` | 대체 부품 |
+| GET/POST | `/api/suppliers` | 공급업체 |
+| GET | `/api/dashboard` | 통계·알림 |
+| GET | `/api/audit-logs` | 변경 이력 (ADMIN) |
+| POST | `/api/auth?action=login\|register` | 로그인·회원가입 |
+
+```bash
+npm run db:seed   # admin@space-cots.local / admin1234
 npm run dev
 ```
 
-## 진행 계획
-
-1. **현재** — 구조 + Prisma 스키마 리뷰
-2. 부품 CRUD API부터 백엔드 Route Handlers
-3. 대시보드 → 목록 → 상세 → 비교 → 관리자 UI
 
 ## 스키마 하이라이트 (리뷰 포인트)
 
