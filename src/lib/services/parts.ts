@@ -47,14 +47,28 @@ type UpdatePartInput = z.infer<typeof updatePartSchema>;
 
 export async function createPart(input: CreatePartInput) {
   const parsed = createPartSchema.parse(input);
-  const { spaceQualification, supplierIds, datasheetUrl, ...rest } = parsed;
+  const {
+    spaceQualification,
+    supplierIds,
+    datasheetUrl,
+    userManualUrl,
+    specSheetUrl,
+    registrationNumber,
+    qplReference,
+    ...rest
+  } = parsed;
 
   const verification = deriveVerification(spaceQualification);
+  const regNo = registrationNumber || qplReference || null;
 
   return prisma.part.create({
     data: {
       ...rest,
       datasheetUrl: datasheetUrl || null,
+      userManualUrl: userManualUrl || null,
+      specSheetUrl: specSheetUrl || null,
+      registrationNumber: regNo,
+      qplReference: qplReference || regNo,
       isUnverified: verification.isUnverified,
       spaceQualification: spaceQualification
         ? {
@@ -88,7 +102,16 @@ export async function createPart(input: CreatePartInput) {
 
 export async function updatePart(id: string, input: UpdatePartInput) {
   const parsed = updatePartSchema.parse(input);
-  const { spaceQualification, supplierIds, datasheetUrl, ...rest } = parsed;
+  const {
+    spaceQualification,
+    supplierIds,
+    datasheetUrl,
+    userManualUrl,
+    specSheetUrl,
+    registrationNumber,
+    qplReference,
+    ...rest
+  } = parsed;
 
   const existing = await prisma.part.findUnique({
     where: { id },
@@ -101,6 +124,10 @@ export async function updatePart(id: string, input: UpdatePartInput) {
     : existing.spaceQualification;
 
   const verification = deriveVerification(mergedQual);
+  const regNo =
+    registrationNumber !== undefined
+      ? registrationNumber || null
+      : undefined;
 
   return prisma.$transaction(async (tx) => {
     if (spaceQualification) {
@@ -147,6 +174,16 @@ export async function updatePart(id: string, input: UpdatePartInput) {
         ...rest,
         ...(datasheetUrl !== undefined
           ? { datasheetUrl: datasheetUrl || null }
+          : {}),
+        ...(userManualUrl !== undefined
+          ? { userManualUrl: userManualUrl || null }
+          : {}),
+        ...(specSheetUrl !== undefined
+          ? { specSheetUrl: specSheetUrl || null }
+          : {}),
+        ...(regNo !== undefined ? { registrationNumber: regNo } : {}),
+        ...(qplReference !== undefined
+          ? { qplReference: qplReference || null }
           : {}),
         isUnverified: verification.isUnverified,
       },

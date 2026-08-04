@@ -71,7 +71,7 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
-    const auth = await requireUser(["ADMIN"]);
+    const auth = await requireUser();
     if ("error" in auth) return jsonError(auth.error, auth.status);
 
     const body = await request.json();

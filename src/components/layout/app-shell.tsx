@@ -16,6 +16,7 @@ const SECTIONS: NavSection[] = [
     title: "Qualified Parts",
     items: [
       { href: "/parts", label: "Qualified parts list" },
+      { href: "/parts/register", label: "부품 등록" },
       { href: "/qpl", label: "JAXA / ESA QPL List" },
       { href: "/documents", label: "Verification documents" },
     ],
@@ -51,12 +52,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           >
             Menu
           </button>
-          <Link href="/parts" className="flex items-baseline gap-2">
+          <Link href="/parts" className="flex min-w-0 flex-col sm:flex-row sm:items-baseline sm:gap-2">
             <span className="font-display text-lg font-semibold tracking-tight">
               Space COTS
             </span>
-            <span className="hidden text-[11px] text-white/70 sm:inline">
-              EEE Parts DB
+            <span className="truncate text-[11px] text-white/70">
+              EEE COTS(Commercial-Off-The Shelf) Parts Database
             </span>
           </Link>
           <nav className="ml-4 hidden items-center gap-3 text-sm md:flex">
@@ -136,7 +137,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <img
           src="/brand/ktl-logo.png"
           alt="한국산업기술시험원 Korea Testing Laboratory"
-          className="h-10 w-auto opacity-90 drop-shadow-md sm:h-12"
+          className="h-10 w-auto bg-transparent sm:h-12"
+          style={{ background: "transparent" }}
         />
       </div>
     </div>

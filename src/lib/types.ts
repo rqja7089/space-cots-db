@@ -1,14 +1,19 @@
 export type Role = "ADMIN" | "VIEWER";
 
 export type PartCategory =
-  | "PASSIVE"
-  | "ACTIVE"
+  | "RESISTOR"
+  | "CAPACITOR"
+  | "INDUCTOR"
+  | "DIODE"
+  | "TRANSISTOR"
   | "IC"
   | "CONNECTOR"
   | "POWER"
   | "SENSOR"
   | "RF"
   | "OTHER";
+
+export type MarketClass = "AUTOMOTIVE" | "INDUSTRIAL";
 
 export type LifecycleStatus = "ACTIVE" | "NRND" | "OBSOLETE";
 export type QualificationLevel =
@@ -66,6 +71,12 @@ export type Part = {
   description: string | null;
   packageType: string | null;
   datasheetUrl: string | null;
+  userManualUrl?: string | null;
+  ratings?: string | null;
+  partGrade?: string | null;
+  marketClass?: MarketClass;
+  registrationNumber?: string | null;
+  specSheetUrl?: string | null;
   rohsStatus: string;
   lifecycleStatus: LifecycleStatus;
   isUnverified: boolean;

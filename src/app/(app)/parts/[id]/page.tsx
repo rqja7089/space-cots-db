@@ -93,7 +93,7 @@ export default function PartDetailPage() {
           <Field label="RoHS" value={part.rohsStatus} />
           <Field label="패키지" value={part.packageType} />
           <Field label="등록일" value={formatDate(part.createdAt)} />
-          <div className="sm:col-span-2">
+          <div>
             <p className="mb-1 text-xs text-muted">데이터시트</p>
             {part.datasheetUrl ? (
               <a
@@ -106,6 +106,28 @@ export default function PartDetailPage() {
               </a>
             ) : (
               <p className="text-sm text-muted">등록된 데이터시트 없음</p>
+            )}
+          </div>
+          <Field label="정격" value={part.ratings} />
+          <Field label="부품 등급" value={part.partGrade} />
+          <Field label="Automotive/Industrial" value={part.marketClass} />
+          <Field
+            label="등록번호"
+            value={part.registrationNumber ?? part.qplReference}
+          />
+          <div>
+            <p className="mb-1 text-xs text-muted">사용자설명서</p>
+            {part.userManualUrl ? (
+              <a
+                href={part.userManualUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="text-sm text-accent hover:underline"
+              >
+                열기
+              </a>
+            ) : (
+              <p className="text-sm text-muted">—</p>
             )}
           </div>
           <div className="sm:col-span-2">

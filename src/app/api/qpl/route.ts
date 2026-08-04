@@ -36,6 +36,15 @@ export async function GET(request: Request) {
                   {
                     qplReference: { contains: q, mode: "insensitive" as const },
                   },
+                  {
+                    registrationNumber: {
+                      contains: q,
+                      mode: "insensitive" as const,
+                    },
+                  },
+                  {
+                    partGrade: { contains: q, mode: "insensitive" as const },
+                  },
                 ],
               },
             ]

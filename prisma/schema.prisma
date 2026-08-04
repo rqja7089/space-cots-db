@@ -38,14 +38,22 @@ model User {
 // ─── Parts catalog ─────────────────────────────────────────────
 
 enum PartCategory {
-  PASSIVE // 저항, 커패시터, 인덕터 등
-  ACTIVE // 다이오드, 트랜지스터 등 이산 반도체
-  IC // 집적회로
+  RESISTOR
+  CAPACITOR
+  INDUCTOR
+  DIODE
+  TRANSISTOR
+  IC
   CONNECTOR
-  POWER // DC-DC, LDO, 전원 모듈
+  POWER
   SENSOR
   RF
   OTHER
+}
+
+enum MarketClass {
+  AUTOMOTIVE
+  INDUSTRIAL
 }
 
 enum LifecycleStatus {
@@ -68,6 +76,18 @@ model Part {
   description     String?
   packageType     String?         @map("package_type")
   datasheetUrl    String?         @map("datasheet_url")
+  /// 사용자 설명서 URL
+  userManualUrl   String?         @map("user_manual_url")
+  /// 정격 (전압/전류/전력/용량 등 자유 기술)
+  ratings         String?
+  /// 부품 등급 (예: Grade 1, AEC-Q200, Commercial)
+  partGrade       String?         @map("part_grade")
+  /// Automotive / Industrial
+  marketClass     MarketClass     @default(INDUSTRIAL) @map("market_class")
+  /// 등록번호
+  registrationNumber String?      @map("registration_number")
+  /// 사양서 파일 URL (QPL 다운로드용, 없으면 datasheetUrl 사용)
+  specSheetUrl    String?         @map("spec_sheet_url")
   rohsStatus      RohsStatus      @default(UNKNOWN) @map("rohs_status")
   lifecycleStatus LifecycleStatus @default(ACTIVE) @map("lifecycle_status")
 
@@ -78,7 +98,7 @@ model Part {
   esaQplListed  Boolean @default(false) @map("esa_qpl_listed")
   /// JAXA QPL/QML listed
   jaxaQplListed Boolean @default(false) @map("jaxa_qpl_listed")
-  /// e.g. ESCC detail spec / JAXA-QTS number
+  /// e.g. ESCC detail spec / JAXA-QTS number (legacy alias of registration)
   qplReference  String? @map("qpl_reference")
 
   createdAt DateTime @default(now()) @map("created_at")
@@ -101,6 +121,8 @@ model Part {
   @@index([partNumber])
   @@index([esaQplListed])
   @@index([jaxaQplListed])
+  @@index([registrationNumber])
+  @@index([marketClass])
   @@map("parts")
 }
 

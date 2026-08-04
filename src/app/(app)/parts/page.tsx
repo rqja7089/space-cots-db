@@ -95,6 +95,9 @@ export default function PartsPage() {
         description="JAXA QPL/QML style catalog — filter by category, radiation grade, lifecycle, supplier"
         actions={
           <>
+            <Link href="/parts/register">
+              <Button size="sm">부품 등록</Button>
+            </Link>
             <Button
               variant={view === "table" ? "primary" : "secondary"}
               size="sm"

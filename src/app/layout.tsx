@@ -25,7 +25,7 @@ const display = Space_Grotesk({
 export const metadata: Metadata = {
   title: "Space COTS DB",
   description:
-    "상용 전자부품(COTS) 우주 환경 적합성 관리·검색 — ESA/JAXA 스타일 내부 데이터베이스",
+    "EEE COTS(Commercial-Off-The Shelf) Parts Database — KTL 우주용 상용 부품 적합성 DB",
 };
 
 export default function RootLayout({

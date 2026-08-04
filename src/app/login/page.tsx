@@ -49,7 +49,7 @@ export default function LoginPage() {
             Space COTS
           </p>
           <p className="mt-1 text-sm text-muted">
-            우주용 EEE / COTS 부품 데이터베이스
+            EEE COTS(Commercial-Off-The Shelf) Parts Database
           </p>
         </div>
 

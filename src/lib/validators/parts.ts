@@ -1,8 +1,11 @@
 import { z } from "zod";
 
 export const partCategorySchema = z.enum([
-  "PASSIVE",
-  "ACTIVE",
+  "RESISTOR",
+  "CAPACITOR",
+  "INDUCTOR",
+  "DIODE",
+  "TRANSISTOR",
   "IC",
   "CONNECTOR",
   "POWER",
@@ -10,6 +13,8 @@ export const partCategorySchema = z.enum([
   "RF",
   "OTHER",
 ]);
+
+export const marketClassSchema = z.enum(["AUTOMOTIVE", "INDUSTRIAL"]);
 
 export const lifecycleStatusSchema = z.enum(["ACTIVE", "NRND", "OBSOLETE"]);
 export const rohsStatusSchema = z.enum([
@@ -62,15 +67,23 @@ export const spaceQualificationInputSchema = z.object({
   notes: z.string().max(5000).nullable().optional(),
 });
 
+const optionalUrl = z
+  .union([z.string().url(), z.literal(""), z.null()])
+  .optional();
+
 export const createPartSchema = z.object({
   partNumber: z.string().trim().min(1).max(120),
   manufacturer: z.string().trim().min(1).max(120),
   category: partCategorySchema,
   description: z.string().max(5000).nullable().optional(),
   packageType: z.string().max(120).nullable().optional(),
-  datasheetUrl: z
-    .union([z.string().url(), z.literal(""), z.null()])
-    .optional(),
+  datasheetUrl: optionalUrl,
+  userManualUrl: optionalUrl,
+  ratings: z.string().max(500).nullable().optional(),
+  partGrade: z.string().max(120).nullable().optional(),
+  marketClass: marketClassSchema.optional(),
+  registrationNumber: z.string().max(200).nullable().optional(),
+  specSheetUrl: optionalUrl,
   rohsStatus: rohsStatusSchema.optional(),
   lifecycleStatus: lifecycleStatusSchema.optional(),
   esaQplListed: z.boolean().optional(),
@@ -98,9 +111,7 @@ export const heritageInputSchema = z.object({
 export const testReportInputSchema = z.object({
   testType: testTypeSchema,
   testDate: z.coerce.date().nullable().optional(),
-  reportFileUrl: z
-    .union([z.string().url(), z.literal(""), z.null()])
-    .optional(),
+  reportFileUrl: optionalUrl,
   resultSummary: z.string().max(5000).nullable().optional(),
 });
 
