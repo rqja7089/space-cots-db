@@ -91,8 +91,8 @@ export default function PartsPage() {
   return (
     <div>
       <PageHeader
-        title="부품 검색"
-        description="카테고리·방사선·단종·공급업체로 필터링"
+        title="Qualified Parts List"
+        description="JAXA QPL/QML style catalog — filter by category, radiation grade, lifecycle, supplier"
         actions={
           <>
             <Button

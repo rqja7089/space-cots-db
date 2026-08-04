@@ -76,18 +76,21 @@ Dev auth: `DEV_AUTH_BYPASS=true` (default in `.env.example`) or login headers.
 | GET | `/api/audit-logs` | 변경 이력 (ADMIN) |
 | POST | `/api/auth?action=login\|register` | 로그인·회원가입 |
 
-## 프론트엔드 페이지
+## 프론트엔드 페이지 (ESA / JAXA 스타일)
 
-| 경로 | 기능 |
-|------|------|
-| `/login` | 이메일/비밀번호 로그인 |
-| `/dashboard` | 통계, NRND/미검증 알림, 최근 변경 |
-| `/parts` | 검색·필터·테이블/카드·비교함 |
-| `/parts/[id]` | 상세 탭 (기본/적합성/시험/heritage/대체) |
-| `/compare` | 2~4개 나란히 비교 |
-| `/admin` | CRUD, 엑셀, 승인 워크플로, 감사로그 |
+대시보드 없이 **표·목록 중심** 구조입니다.
 
-다크모드 토글 지원. 시드 계정으로 로그인 후 사용하세요.
+| 경로 | 참고 | 기능 |
+|------|------|------|
+| `/radiation` | ESA ESARAD | 방사선/환경 시험 리포트 표 + 컬럼 필터 (홈) |
+| `/parts` | JAXA QPL | Qualified parts list |
+| `/heritage` | Flight heritage | 미션 사용 이력 |
+| `/manufacturers` | JAXA QML | 제조사/공급업체 |
+| `/compare` | — | 2~4개 부품 비교 |
+| `/admin` | — | CRUD·엑셀·승인 |
+| `/about`, `/faq` | Precautions | 면책·FAQ |
+
+네비게이션: ESA식 상단 바 + JAXA식 좌측 메뉴.
 
 
 ## 스키마 하이라이트 (리뷰 포인트)

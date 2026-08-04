@@ -17,7 +17,7 @@ export default function LoginPage() {
   const [pending, setPending] = useState(false);
 
   useEffect(() => {
-    if (!loading && user) router.replace("/dashboard");
+    if (!loading && user) router.replace("/radiation");
   }, [loading, user, router]);
 
   async function onSubmit(e: FormEvent) {
@@ -26,7 +26,7 @@ export default function LoginPage() {
     setError(null);
     try {
       await login(email, password);
-      router.push("/dashboard");
+      router.push("/radiation");
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "로그인 실패");
     } finally {
