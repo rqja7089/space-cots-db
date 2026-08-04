@@ -1,0 +1,345 @@
+// Space COTS Qualification Database
+// Inspired by ESA ESCC / EEE-INST-002 and JAXA space parts practices
+// Step 1: schema for review — migrations applied after approval
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─── Auth & RBAC ───────────────────────────────────────────────
+
+enum Role {
+  ADMIN
+  VIEWER
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String?
+  passwordHash String   @map("password_hash")
+  role         Role     @default(VIEWER)
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  auditLogs         AuditLog[]
+  approvalRequests  ApprovalRequest[] @relation("RequestedBy")
+  approvalReviews   ApprovalRequest[] @relation("ReviewedBy")
+
+  @@map("users")
+}
+
+// ─── Parts catalog ─────────────────────────────────────────────
+
+enum PartCategory {
+  PASSIVE // 저항, 커패시터, 인덕터 등
+  ACTIVE // 다이오드, 트랜지스터 등 이산 반도체
+  IC // 집적회로
+  CONNECTOR
+  POWER // DC-DC, LDO, 전원 모듈
+  SENSOR
+  RF
+  OTHER
+}
+
+enum LifecycleStatus {
+  ACTIVE // 생산중
+  NRND // 단종예정 (Not Recommended for New Designs)
+  OBSOLETE // 단종
+}
+
+enum RohsStatus {
+  COMPLIANT
+  NON_COMPLIANT
+  UNKNOWN
+}
+
+model Part {
+  id              String          @id @default(cuid())
+  partNumber      String          @map("part_number")
+  manufacturer    String
+  category        PartCategory
+  description     String?
+  packageType     String?         @map("package_type")
+  datasheetUrl    String?         @map("datasheet_url")
+  rohsStatus      RohsStatus      @default(UNKNOWN) @map("rohs_status")
+  lifecycleStatus LifecycleStatus @default(ACTIVE) @map("lifecycle_status")
+
+  /// 방사선 데이터 없으면 true → UI에서 "미검증" 배지
+  isUnverified Boolean @default(true) @map("is_unverified")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  spaceQualification SpaceQualification?
+  heritage           Heritage[]
+  testReports        TestReport[]
+  alternates         Alternate[]          @relation("PartAlternates")
+  alternateOf        Alternate[]          @relation("AlternateParts")
+  suppliers          PartSupplier[]
+  approvalRequests   ApprovalRequest[]
+
+  @@unique([partNumber, manufacturer])
+  @@index([category])
+  @@index([lifecycleStatus])
+  @@index([manufacturer])
+  @@index([isUnverified])
+  @@index([createdAt])
+  @@index([partNumber])
+  @@map("parts")
+}
+
+// ─── Space qualification (ESA/JAXA-style attributes) ───────────
+
+enum SeeStatus {
+  IMMUNE
+  SENSITIVE
+  UNKNOWN
+  NOT_TESTED
+}
+
+enum YesNo {
+  Y
+  N
+}
+
+/// Grade1/2/3 ≈ ESA/NASA-style quality levels; UNVERIFIED when rad data missing
+enum QualificationLevel {
+  GRADE_1
+  GRADE_2
+  GRADE_3
+  CUSTOM
+  UNVERIFIED
+}
+
+model SpaceQualification {
+  id     String @id @default(cuid())
+  partId String @unique @map("part_id")
+  part   Part   @relation(fields: [partId], references: [id], onDelete: Cascade)
+
+  /// Total Ionizing Dose (krad(Si))
+  radiationTidKrad Float?     @map("radiation_tid_krad")
+  radiationSeeStatus SeeStatus @default(NOT_TESTED) @map("radiation_see_status")
+  latchUpTested    YesNo?     @map("latch_up_tested")
+
+  operatingTempMin Int? @map("operating_temp_min")
+  operatingTempMax Int? @map("operating_temp_max")
+
+  /// e.g. MIL-PRF-19500, JANTX, ESCC, commercial
+  screeningLevel String? @map("screening_level")
+
+  deratingApplied    YesNo?              @map("derating_applied")
+  qualificationLevel QualificationLevel  @default(UNVERIFIED) @map("qualification_level")
+  notes              String?
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([qualificationLevel])
+  @@index([radiationTidKrad])
+  @@index([operatingTempMin, operatingTempMax])
+  @@map("space_qualifications")
+}
+
+// ─── Flight / mission heritage ─────────────────────────────────
+
+enum Agency {
+  ESA
+  JAXA
+  NASA
+  KARI
+  OTHER
+}
+
+enum OrbitType {
+  LEO
+  MEO
+  GEO
+  INTERPLANETARY
+  OTHER
+}
+
+enum HeritageResult {
+  NOMINAL // 정상작동
+  ANOMALY // 이상발생
+  UNKNOWN // 미확인
+}
+
+model Heritage {
+  id     String @id @default(cuid())
+  partId String @map("part_id")
+  part   Part   @relation(fields: [partId], references: [id], onDelete: Cascade)
+
+  missionName String          @map("mission_name")
+  agency      Agency
+  launchDate  DateTime?       @map("launch_date")
+  orbitType   OrbitType       @map("orbit_type")
+  result      HeritageResult  @default(UNKNOWN)
+  notes       String?
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([partId])
+  @@index([agency])
+  @@index([missionName])
+  @@map("heritage")
+}
+
+// ─── Test reports ──────────────────────────────────────────────
+
+enum TestType {
+  RADIATION
+  THERMAL_VACUUM
+  VIBRATION
+  SHOCK
+  EMI_EMC
+  LIFE
+  OTHER
+}
+
+model TestReport {
+  id     String @id @default(cuid())
+  partId String @map("part_id")
+  part   Part   @relation(fields: [partId], references: [id], onDelete: Cascade)
+
+  testType      TestType  @map("test_type")
+  testDate      DateTime? @map("test_date")
+  reportFileUrl String?   @map("report_file_url")
+  resultSummary String?   @map("result_summary")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([partId])
+  @@index([testType])
+  @@map("test_reports")
+}
+
+// ─── Alternate parts (self-referential M:N) ────────────────────
+
+model Alternate {
+  id              String @id @default(cuid())
+  partId          String @map("part_id")
+  alternatePartId String @map("alternate_part_id")
+
+  part          Part @relation("PartAlternates", fields: [partId], references: [id], onDelete: Cascade)
+  alternatePart Part @relation("AlternateParts", fields: [alternatePartId], references: [id], onDelete: Cascade)
+
+  compatibilityNote String? @map("compatibility_note")
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([partId, alternatePartId])
+  @@index([alternatePartId])
+  @@map("alternates")
+}
+
+// ─── Suppliers (export-control aware) ──────────────────────────
+
+model Supplier {
+  id            String  @id @default(cuid())
+  name          String  @unique
+  contactInfo   String? @map("contact_info")
+  leadTimeWeeks Int?    @map("lead_time_weeks")
+  /// ISO 3166-1 alpha-2 preferred (e.g. US, JP, KR) — export control
+  country       String?
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  parts PartSupplier[]
+
+  @@index([country])
+  @@map("suppliers")
+}
+
+model PartSupplier {
+  id         String @id @default(cuid())
+  partId     String @map("part_id")
+  supplierId String @map("supplier_id")
+
+  part     Part     @relation(fields: [partId], references: [id], onDelete: Cascade)
+  supplier Supplier @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+
+  unitPrice   Decimal? @map("unit_price") @db.Decimal(12, 4)
+  currency    String?  @default("USD")
+  notes       String?
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([partId, supplierId])
+  @@index([supplierId])
+  @@map("part_suppliers")
+}
+
+// ─── Approval workflow (admin CRUD review) ─────────────────────
+
+enum ApprovalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum ApprovalAction {
+  CREATE
+  UPDATE
+  DELETE
+  IMPORT
+}
+
+model ApprovalRequest {
+  id String @id @default(cuid())
+
+  partId String? @map("part_id")
+  part   Part?   @relation(fields: [partId], references: [id], onDelete: SetNull)
+
+  action      ApprovalAction
+  status      ApprovalStatus @default(PENDING)
+  /// Proposed payload (create/update/import diff)
+  payload     Json?
+  reviewNote  String?        @map("review_note")
+
+  requestedById String @map("requested_by_id")
+  requestedBy   User   @relation("RequestedBy", fields: [requestedById], references: [id])
+
+  reviewedById String?   @map("reviewed_by_id")
+  reviewedBy   User?     @relation("ReviewedBy", fields: [reviewedById], references: [id])
+  reviewedAt   DateTime? @map("reviewed_at")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([status])
+  @@index([partId])
+  @@index([requestedById])
+  @@map("approval_requests")
+}
+
+// ─── Audit log ─────────────────────────────────────────────────
+
+model AuditLog {
+  id String @id @default(cuid())
+
+  userId String? @map("user_id")
+  user   User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  entityType String  @map("entity_type") // e.g. Part, SpaceQualification
+  entityId   String? @map("entity_id")
+  action     String // CREATE | UPDATE | DELETE | IMPORT | EXPORT | LOGIN
+  before     Json?
+  after      Json?
+  ipAddress  String? @map("ip_address")
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([entityType, entityId])
+  @@index([userId])
+  @@index([createdAt])
+  @@map("audit_logs")
+}

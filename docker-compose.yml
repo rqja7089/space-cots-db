@@ -1,0 +1,22 @@
+# Space COTS DB — local PostgreSQL
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: space-cots-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: spacecots
+      POSTGRES_PASSWORD: spacecots
+      POSTGRES_DB: space_cots
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U spacecots -d space_cots"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  postgres_data:
