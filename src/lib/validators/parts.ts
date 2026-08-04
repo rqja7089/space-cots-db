@@ -68,7 +68,9 @@ export const createPartSchema = z.object({
   category: partCategorySchema,
   description: z.string().max(5000).nullable().optional(),
   packageType: z.string().max(120).nullable().optional(),
-  datasheetUrl: z.string().url().nullable().optional().or(z.literal("")),
+  datasheetUrl: z
+    .union([z.string().url(), z.literal(""), z.null()])
+    .optional(),
   rohsStatus: rohsStatusSchema.optional(),
   lifecycleStatus: lifecycleStatusSchema.optional(),
   spaceQualification: spaceQualificationInputSchema.optional(),
@@ -93,7 +95,9 @@ export const heritageInputSchema = z.object({
 export const testReportInputSchema = z.object({
   testType: testTypeSchema,
   testDate: z.coerce.date().nullable().optional(),
-  reportFileUrl: z.string().url().nullable().optional().or(z.literal("")),
+  reportFileUrl: z
+    .union([z.string().url(), z.literal(""), z.null()])
+    .optional(),
   resultSummary: z.string().max(5000).nullable().optional(),
 });
 

@@ -76,10 +76,18 @@ Dev auth: `DEV_AUTH_BYPASS=true` (default in `.env.example`) or login headers.
 | GET | `/api/audit-logs` | 변경 이력 (ADMIN) |
 | POST | `/api/auth?action=login\|register` | 로그인·회원가입 |
 
-```bash
-npm run db:seed   # admin@space-cots.local / admin1234
-npm run dev
-```
+## 프론트엔드 페이지
+
+| 경로 | 기능 |
+|------|------|
+| `/login` | 이메일/비밀번호 로그인 |
+| `/dashboard` | 통계, NRND/미검증 알림, 최근 변경 |
+| `/parts` | 검색·필터·테이블/카드·비교함 |
+| `/parts/[id]` | 상세 탭 (기본/적합성/시험/heritage/대체) |
+| `/compare` | 2~4개 나란히 비교 |
+| `/admin` | CRUD, 엑셀, 승인 워크플로, 감사로그 |
+
+다크모드 토글 지원. 시드 계정으로 로그인 후 사용하세요.
 
 
 ## 스키마 하이라이트 (리뷰 포인트)

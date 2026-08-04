@@ -1,8 +1,7 @@
 /**
  * Lightweight auth helpers for API routes.
- * Full Auth.js session wiring lands with the frontend auth pages.
- * Until then, X-User-Role / X-User-Id headers (dev) or ADMIN bypass via
- * DEV_AUTH_BYPASS=true allow local API testing.
+ * Prefer X-User-* headers from the logged-in client.
+ * Fall back to DEV_AUTH_BYPASS for local API testing without a session.
  */
 
 import type { Role } from "@/generated/prisma/client";
@@ -15,6 +14,15 @@ export type AuthUser = {
 };
 
 export async function getRequestUser(): Promise<AuthUser | null> {
+  const h = await headers();
+  const role = h.get("x-user-role") as Role | null;
+  const id = h.get("x-user-id");
+  const email = h.get("x-user-email");
+
+  if (role && id && email && (role === "ADMIN" || role === "VIEWER")) {
+    return { id, email, role };
+  }
+
   if (process.env.DEV_AUTH_BYPASS === "true") {
     return {
       id: process.env.DEV_AUTH_USER_ID ?? "dev-admin",
@@ -23,15 +31,7 @@ export async function getRequestUser(): Promise<AuthUser | null> {
     };
   }
 
-  const h = await headers();
-  const role = h.get("x-user-role") as Role | null;
-  const id = h.get("x-user-id");
-  const email = h.get("x-user-email");
-
-  if (!role || !id || !email) return null;
-  if (role !== "ADMIN" && role !== "VIEWER") return null;
-
-  return { id, email, role };
+  return null;
 }
 
 export async function requireUser(
