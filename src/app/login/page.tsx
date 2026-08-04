@@ -17,7 +17,7 @@ export default function LoginPage() {
   const [pending, setPending] = useState(false);
 
   useEffect(() => {
-    if (!loading && user) router.replace("/radiation");
+    if (!loading && user) router.replace("/parts");
   }, [loading, user, router]);
 
   async function onSubmit(e: FormEvent) {
@@ -26,7 +26,7 @@ export default function LoginPage() {
     setError(null);
     try {
       await login(email, password);
-      router.push("/radiation");
+      router.push("/parts");
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "로그인 실패");
     } finally {
@@ -49,7 +49,7 @@ export default function LoginPage() {
             Space COTS
           </p>
           <p className="mt-1 text-sm text-muted">
-            우주용 COTS 적합성 데이터베이스
+            우주용 EEE / COTS 부품 데이터베이스
           </p>
         </div>
 
@@ -83,6 +83,14 @@ export default function LoginPage() {
           / viewer1234
         </p>
       </Panel>
+
+      <div className="pointer-events-none fixed bottom-4 right-4">
+        <img
+          src="/brand/ktl-logo.png"
+          alt="한국산업기술시험원 Korea Testing Laboratory"
+          className="h-10 w-auto opacity-90 sm:h-12"
+        />
+      </div>
     </div>
   );
 }

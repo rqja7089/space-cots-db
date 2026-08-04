@@ -69,6 +69,9 @@ export type Part = {
   rohsStatus: string;
   lifecycleStatus: LifecycleStatus;
   isUnverified: boolean;
+  esaQplListed?: boolean;
+  jaxaQplListed?: boolean;
+  qplReference?: string | null;
   createdAt: string;
   updatedAt: string;
   spaceQualification?: SpaceQualification | null;

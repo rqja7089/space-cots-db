@@ -76,21 +76,18 @@ Dev auth: `DEV_AUTH_BYPASS=true` (default in `.env.example`) or login headers.
 | GET | `/api/audit-logs` | 변경 이력 (ADMIN) |
 | POST | `/api/auth?action=login\|register` | 로그인·회원가입 |
 
-## 프론트엔드 페이지 (ESA / JAXA 스타일)
+## 프론트엔드 페이지
 
-대시보드 없이 **표·목록 중심** 구조입니다.
+| 경로 | 기능 |
+|------|------|
+| `/parts` | Qualified parts list (홈) |
+| `/qpl` | JAXA / ESA QPL List |
+| `/documents` | 검증 절차서·프로세스 업로드/조회 |
+| `/compare` | 부품 비교 |
+| `/admin` | CRUD·엑셀·승인 |
+| `/about` | 면책·소개 |
 
-| 경로 | 참고 | 기능 |
-|------|------|------|
-| `/radiation` | ESA ESARAD | 방사선/환경 시험 리포트 표 + 컬럼 필터 (홈) |
-| `/parts` | JAXA QPL | Qualified parts list |
-| `/heritage` | Flight heritage | 미션 사용 이력 |
-| `/manufacturers` | JAXA QML | 제조사/공급업체 |
-| `/compare` | — | 2~4개 부품 비교 |
-| `/admin` | — | CRUD·엑셀·승인 |
-| `/about`, `/faq` | Precautions | 면책·FAQ |
-
-네비게이션: ESA식 상단 바 + JAXA식 좌측 메뉴.
+우측 하단 KTL 로고 표시.
 
 
 ## 스키마 하이라이트 (리뷰 포인트)

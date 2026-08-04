@@ -16,9 +16,8 @@ const SECTIONS: NavSection[] = [
     title: "Qualified Parts",
     items: [
       { href: "/parts", label: "Qualified parts list" },
-      { href: "/radiation", label: "Radiation test reports" },
-      { href: "/heritage", label: "Flight heritage" },
-      { href: "/manufacturers", label: "Qualified manufacturers" },
+      { href: "/qpl", label: "JAXA / ESA QPL List" },
+      { href: "/documents", label: "Verification documents" },
     ],
   },
   {
@@ -30,10 +29,7 @@ const SECTIONS: NavSection[] = [
   },
   {
     title: "Information",
-    items: [
-      { href: "/about", label: "About / Disclaimer" },
-      { href: "/faq", label: "FAQ" },
-    ],
+    items: [{ href: "/about", label: "About / Disclaimer" }],
   },
 ];
 
@@ -45,7 +41,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [desktopOpen, setDesktopOpen] = useState(true);
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="relative min-h-screen bg-background text-foreground">
       <header className="sticky top-0 z-40 border-b border-[#00264d] bg-[#003366] text-white">
         <div className="mx-auto flex max-w-[1400px] items-center gap-4 px-4 py-2.5 sm:px-6">
           <button
@@ -55,12 +51,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           >
             Menu
           </button>
-          <Link href="/radiation" className="flex items-baseline gap-2">
+          <Link href="/parts" className="flex items-baseline gap-2">
             <span className="font-display text-lg font-semibold tracking-tight">
               Space COTS
             </span>
             <span className="hidden text-[11px] text-white/70 sm:inline">
-              EEE Parts & Radiation DB
+              EEE Parts DB
             </span>
           </Link>
           <nav className="ml-4 hidden items-center gap-3 text-sm md:flex">
@@ -101,7 +97,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       </header>
 
-      <div className="mx-auto flex max-w-[1400px]">
+      <div className="mx-auto flex max-w-[1400px] pb-24">
         <aside
           className={cn(
             "hidden shrink-0 border-r border-border bg-surface lg:block",
@@ -133,6 +129,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         ) : null}
 
         <main className="min-w-0 flex-1 px-4 py-6 sm:px-6">{children}</main>
+      </div>
+
+      {/* KTL brand mark — bottom right */}
+      <div className="pointer-events-none fixed bottom-4 right-4 z-50">
+        <img
+          src="/brand/ktl-logo.png"
+          alt="한국산업기술시험원 Korea Testing Laboratory"
+          className="h-10 w-auto opacity-90 drop-shadow-md sm:h-12"
+        />
       </div>
     </div>
   );

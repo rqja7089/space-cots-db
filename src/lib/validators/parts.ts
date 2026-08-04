@@ -73,6 +73,9 @@ export const createPartSchema = z.object({
     .optional(),
   rohsStatus: rohsStatusSchema.optional(),
   lifecycleStatus: lifecycleStatusSchema.optional(),
+  esaQplListed: z.boolean().optional(),
+  jaxaQplListed: z.boolean().optional(),
+  qplReference: z.string().max(200).nullable().optional(),
   spaceQualification: spaceQualificationInputSchema.optional(),
   supplierIds: z.array(z.string().cuid()).optional(),
 });

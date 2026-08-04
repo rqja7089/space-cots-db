@@ -63,7 +63,11 @@ async function main() {
         manufacturer: "Texas Instruments",
       },
     },
-    update: {},
+    update: {
+      esaQplListed: true,
+      jaxaQplListed: true,
+      qplReference: "ESCC 2260 / JAXA-QTS sample",
+    },
     create: {
       partNumber: "LM139AWRLQMLV",
       manufacturer: "Texas Instruments",
@@ -74,6 +78,9 @@ async function main() {
       rohsStatus: "COMPLIANT",
       lifecycleStatus: "ACTIVE",
       isUnverified: false,
+      esaQplListed: true,
+      jaxaQplListed: true,
+      qplReference: "ESCC 2260 / JAXA-QTS sample",
       spaceQualification: {
         create: {
           radiationTidKrad: 100,
@@ -149,7 +156,10 @@ async function main() {
         manufacturer: "Texas Instruments",
       },
     },
-    update: {},
+    update: {
+      esaQplListed: false,
+      jaxaQplListed: false,
+    },
     create: {
       partNumber: "OPA2277U",
       manufacturer: "Texas Instruments",
@@ -158,6 +168,8 @@ async function main() {
       packageType: "SOIC-8",
       lifecycleStatus: "ACTIVE",
       isUnverified: false,
+      esaQplListed: false,
+      jaxaQplListed: false,
       spaceQualification: {
         create: {
           radiationTidKrad: 30,

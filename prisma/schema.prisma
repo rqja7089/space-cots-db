@@ -30,6 +30,7 @@ model User {
   auditLogs         AuditLog[]
   approvalRequests  ApprovalRequest[] @relation("RequestedBy")
   approvalReviews   ApprovalRequest[] @relation("ReviewedBy")
+  documents         Document[]
 
   @@map("users")
 }
@@ -73,6 +74,13 @@ model Part {
   /// 방사선 데이터 없으면 true → UI에서 "미검증" 배지
   isUnverified Boolean @default(true) @map("is_unverified")
 
+  /// ESA EPPL / ESCC QPL listed
+  esaQplListed  Boolean @default(false) @map("esa_qpl_listed")
+  /// JAXA QPL/QML listed
+  jaxaQplListed Boolean @default(false) @map("jaxa_qpl_listed")
+  /// e.g. ESCC detail spec / JAXA-QTS number
+  qplReference  String? @map("qpl_reference")
+
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
@@ -91,6 +99,8 @@ model Part {
   @@index([isUnverified])
   @@index([createdAt])
   @@index([partNumber])
+  @@index([esaQplListed])
+  @@index([jaxaQplListed])
   @@map("parts")
 }
 
@@ -342,4 +352,35 @@ model AuditLog {
   @@index([userId])
   @@index([createdAt])
   @@map("audit_logs")
+}
+
+// ─── Verification documents (절차서 / 프로세스) ─────────────────
+
+enum DocumentType {
+  VERIFICATION_PROCEDURE // 검증 절차서
+  VERIFICATION_PROCESS // 검증 프로세스
+  OTHER
+}
+
+model Document {
+  id          String       @id @default(cuid())
+  title       String
+  docType     DocumentType @map("doc_type")
+  description String?
+  fileName    String       @map("file_name")
+  fileKey     String       @map("file_key")
+  fileUrl     String       @map("file_url")
+  contentType String       @map("content_type")
+  sizeBytes   Int          @map("size_bytes")
+  version     String?
+
+  uploadedById String? @map("uploaded_by_id")
+  uploadedBy   User?   @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([docType])
+  @@index([createdAt])
+  @@map("documents")
 }

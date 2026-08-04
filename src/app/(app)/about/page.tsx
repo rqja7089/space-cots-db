@@ -5,54 +5,27 @@ export default function AboutPage() {
     <div>
       <PageHeader
         title="About / Disclaimer"
-        description="Space COTS Qualification Database"
+        description="Space COTS — EEE Parts DB"
       />
       <Panel className="space-y-4 text-sm leading-relaxed text-muted">
         <p>
-          This internal application consolidates Commercial Off-The-Shelf (COTS)
-          and EEE part space-suitability data, inspired by:
+          한국산업기술시험원(KTL) 내부용 COTS/EEE 부품 우주 환경 적합성
+          데이터베이스입니다. JAXA EEE Parts Information System 및 ESA EPPL /
+          ESARAD의 목록·문서 구조를 참고했습니다.
         </p>
         <ul className="list-disc space-y-1 pl-5">
-          <li>
-            ESA Radiation Test Database (ESARAD) — searchable radiation test
-            reports with column filters
-          </li>
-          <li>
-            JAXA EEE Parts Information System — qualified parts / manufacturers
-            / ADS / QTS style navigation
-          </li>
+          <li>Qualified parts list — 부품 카탈로그 검색</li>
+          <li>JAXA / ESA QPL List — 공식 QPL 등재 부품</li>
+          <li>Verification documents — 검증 절차서·프로세스 업로드</li>
         </ul>
         <div className="rounded border border-border bg-surface-2/50 p-4 text-xs">
           <p className="font-semibold text-foreground">DISCLAIMER</p>
           <p className="mt-2">
-            The information contained herein is presented for informational
-            purposes only. It does not constitute endorsement or approval for
-            use of any part in flight activities. Traceability cannot be
-            guaranteed on commercial components; TID, TNID and SEE results must
-            not be reused without further justification appropriate to the
-            mission class.
+            본 정보는 참고용이며, 비행 사용에 대한 승인·보증을 의미하지 않습니다.
+            상용 부품 로트 추적성은 보장되지 않으므로 TID/SEE 결과 재사용 시
+            미션 등급에 맞는 추가 근거가 필요합니다.
           </p>
         </div>
-        <p>
-          External references:{" "}
-          <a
-            className="text-accent hover:underline"
-            href="https://esarad.esa.int/"
-            target="_blank"
-            rel="noreferrer"
-          >
-            esarad.esa.int
-          </a>
-          {" · "}
-          <a
-            className="text-accent hover:underline"
-            href="https://ssl.tksc.jaxa.jp/eeepitnl/en/"
-            target="_blank"
-            rel="noreferrer"
-          >
-            JAXA EEE Parts
-          </a>
-        </p>
       </Panel>
     </div>
   );
