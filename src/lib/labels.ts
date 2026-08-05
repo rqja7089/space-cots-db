@@ -20,6 +20,13 @@ export const MARKET_CLASS_LABELS: Record<string, string> = {
   INDUSTRIAL: "Industrial",
 };
 
+export const AEC_Q_LABELS: Record<string, string> = {
+  NONE: "미인증",
+  GRADE_0: "Grade 0",
+  GRADE_1: "Grade 1",
+  GRADE_2: "Grade 2",
+};
+
 export const LIFECYCLE_LABELS: Record<string, string> = {
   ACTIVE: "생산중",
   NRND: "단종예정",
@@ -27,18 +34,11 @@ export const LIFECYCLE_LABELS: Record<string, string> = {
 };
 
 export const GRADE_LABELS: Record<string, string> = {
-  GRADE_1: "Grade 1",
-  GRADE_2: "Grade 2",
-  GRADE_3: "Grade 3",
+  GRADE_1: "Class 1",
+  GRADE_2: "Class 2",
+  GRADE_3: "Class 3",
   CUSTOM: "Custom",
   UNVERIFIED: "미검증",
-};
-
-export const SEE_LABELS: Record<string, string> = {
-  IMMUNE: "내성",
-  SENSITIVE: "민감",
-  UNKNOWN: "미상",
-  NOT_TESTED: "미시험",
 };
 
 export function formatDate(value?: string | null) {

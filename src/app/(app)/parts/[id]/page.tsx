@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { PartBadges } from "@/components/part-badges";
 import { Badge, Button, PageHeader, Panel } from "@/components/ui";
 import { apiFetch, getCompareIds, toggleCompareId } from "@/lib/client-api";
-import { SEE_LABELS, formatDate } from "@/lib/labels";
+import { AEC_Q_LABELS, formatDate } from "@/lib/labels";
 import type { Part } from "@/lib/types";
 
 const TABS = [
@@ -110,6 +110,10 @@ export default function PartDetailPage() {
           </div>
           <Field label="정격" value={part.ratings} />
           <Field label="부품 등급" value={part.partGrade} />
+          <Field
+            label="AEC-Q 인증"
+            value={AEC_Q_LABELS[part.aecQStatus ?? "NONE"] ?? "미인증"}
+          />
           <Field label="Automotive/Industrial" value={part.marketClass} />
           <Field
             label="등록번호"
@@ -150,21 +154,6 @@ export default function PartDetailPage() {
 
       {tab === "우주적합성" ? (
         <Panel className="grid gap-4 sm:grid-cols-2">
-          <Field
-            label="TID"
-            value={
-              q?.radiationTidKrad != null ? `${q.radiationTidKrad} krad(Si)` : null
-            }
-          />
-          <Field
-            label="SEE"
-            value={
-              q?.radiationSeeStatus
-                ? (SEE_LABELS[q.radiationSeeStatus] ?? q.radiationSeeStatus)
-                : null
-            }
-          />
-          <Field label="Latch-up 시험" value={q?.latchUpTested} />
           <Field label="Derating" value={q?.deratingApplied} />
           <Field
             label="동작 온도"

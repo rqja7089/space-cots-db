@@ -4,7 +4,6 @@ import type {
   PartCategory,
   QualificationLevel,
   RohsStatus,
-  SeeStatus,
 } from "@/generated/prisma/client";
 import { prisma } from "@/lib/db";
 import { deriveVerification } from "@/lib/validators/parts";
@@ -18,9 +17,7 @@ export const PART_EXPORT_COLUMNS = [
   "datasheetUrl",
   "rohsStatus",
   "lifecycleStatus",
-  "radiationTidKrad",
-  "radiationSeeStatus",
-  "latchUpTested",
+  "aecQStatus",
   "operatingTempMin",
   "operatingTempMax",
   "screeningLevel",
@@ -46,9 +43,7 @@ export async function exportPartsToBuffer(): Promise<Buffer> {
     datasheetUrl: p.datasheetUrl,
     rohsStatus: p.rohsStatus,
     lifecycleStatus: p.lifecycleStatus,
-    radiationTidKrad: p.spaceQualification?.radiationTidKrad ?? null,
-    radiationSeeStatus: p.spaceQualification?.radiationSeeStatus ?? null,
-    latchUpTested: p.spaceQualification?.latchUpTested ?? null,
+    aecQStatus: p.aecQStatus,
     operatingTempMin: p.spaceQualification?.operatingTempMin ?? null,
     operatingTempMax: p.spaceQualification?.operatingTempMax ?? null,
     screeningLevel: p.spaceQualification?.screeningLevel ?? null,
@@ -72,6 +67,20 @@ function toNumber(value: unknown): number | null {
   if (value === undefined || value === null || value === "") return null;
   const n = Number(value);
   return Number.isFinite(n) ? n : null;
+}
+
+function parseAecQStatus(
+  value: string | null,
+): "NONE" | "GRADE_0" | "GRADE_1" | "GRADE_2" {
+  if (!value) return "NONE";
+  const v = value.toUpperCase().replace(/\s+/g, "_");
+  if (["NONE", "N", "NO", "FALSE", "0", "미인증"].includes(v)) return "NONE";
+  if (["Y", "YES", "TRUE", "1", "GRADE_0", "GRADE0"].includes(v)) {
+    return "GRADE_0";
+  }
+  if (["GRADE_1", "GRADE1"].includes(v)) return "GRADE_1";
+  if (["GRADE_2", "GRADE2"].includes(v)) return "GRADE_2";
+  return "NONE";
 }
 
 export type ImportResult = {
@@ -116,14 +125,6 @@ export async function importPartsFromBuffer(
       }
 
       const spaceQualification = {
-        radiationTidKrad: toNumber(row.radiationTidKrad ?? row.radiation_tid_krad),
-        radiationSeeStatus: (emptyToNull(
-          row.radiationSeeStatus ?? row.radiation_see_status,
-        )?.toUpperCase() ?? "NOT_TESTED") as SeeStatus,
-        latchUpTested: emptyToNull(row.latchUpTested ?? row.latch_up_tested)?.toUpperCase() as
-          | "Y"
-          | "N"
-          | null,
         operatingTempMin: toNumber(row.operatingTempMin ?? row.operating_temp_min) as
           | number
           | null,
@@ -154,6 +155,9 @@ export async function importPartsFromBuffer(
         lifecycleStatus: (emptyToNull(
           row.lifecycleStatus ?? row.lifecycle_status,
         )?.toUpperCase() ?? "ACTIVE") as LifecycleStatus,
+        aecQStatus: parseAecQStatus(
+          emptyToNull(row.aecQStatus ?? row.aec_q_status ?? row.aecQCertified),
+        ),
         isUnverified: verification.isUnverified,
       };
 
@@ -172,7 +176,6 @@ export async function importPartsFromBuffer(
               upsert: {
                 create: {
                   ...spaceQualification,
-                  latchUpTested: spaceQualification.latchUpTested ?? null,
                   deratingApplied: spaceQualification.deratingApplied ?? null,
                   qualificationLevel:
                     spaceQualification.qualificationLevel ??
@@ -180,7 +183,6 @@ export async function importPartsFromBuffer(
                 },
                 update: {
                   ...spaceQualification,
-                  latchUpTested: spaceQualification.latchUpTested ?? null,
                   deratingApplied: spaceQualification.deratingApplied ?? null,
                   qualificationLevel:
                     spaceQualification.qualificationLevel ??
@@ -198,7 +200,6 @@ export async function importPartsFromBuffer(
             spaceQualification: {
               create: {
                 ...spaceQualification,
-                latchUpTested: spaceQualification.latchUpTested ?? null,
                 deratingApplied: spaceQualification.deratingApplied ?? null,
                 qualificationLevel:
                   spaceQualification.qualificationLevel ??

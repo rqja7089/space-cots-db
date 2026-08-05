@@ -5,7 +5,6 @@ import { useEffect, useState } from "react";
 import { PartBadges } from "@/components/part-badges";
 import { Button, PageHeader, Panel } from "@/components/ui";
 import { apiFetch, getCompareIds, setCompareIds } from "@/lib/client-api";
-import { SEE_LABELS } from "@/lib/labels";
 import type { Part } from "@/lib/types";
 
 export default function ComparePage() {
@@ -49,20 +48,6 @@ export default function ComparePage() {
     {
       label: "등급",
       get: (p) => p.spaceQualification?.qualificationLevel ?? "—",
-    },
-    {
-      label: "TID (krad)",
-      get: (p) =>
-        p.spaceQualification?.radiationTidKrad != null
-          ? String(p.spaceQualification.radiationTidKrad)
-          : "—",
-    },
-    {
-      label: "SEE",
-      get: (p) => {
-        const s = p.spaceQualification?.radiationSeeStatus;
-        return s ? (SEE_LABELS[s] ?? s) : "—";
-      },
     },
     {
       label: "온도 범위",

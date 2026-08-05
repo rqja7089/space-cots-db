@@ -87,7 +87,6 @@ export async function createPart(input: CreatePartInput) {
         : {
             create: {
               qualificationLevel: "UNVERIFIED",
-              radiationSeeStatus: "NOT_TESTED",
             },
           },
       suppliers: supplierIds?.length
@@ -209,7 +208,6 @@ export type PartListFilters = {
   isUnverified?: boolean;
   tempMin?: number;
   tempMax?: number;
-  tidMin?: number;
   sort?: string;
   order?: "asc" | "desc";
 };
@@ -256,9 +254,6 @@ export function buildPartWhere(
   if (filters.qualificationLevel) {
     qual.qualificationLevel =
       filters.qualificationLevel as Prisma.SpaceQualificationWhereInput["qualificationLevel"];
-  }
-  if (filters.tidMin !== undefined) {
-    qual.radiationTidKrad = { gte: filters.tidMin };
   }
   if (filters.tempMin !== undefined || filters.tempMax !== undefined) {
     if (filters.tempMin !== undefined) {

@@ -3,13 +3,11 @@
 import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/providers/auth-provider";
-import { useTheme } from "@/components/providers/theme-provider";
 import { Button, Input, Panel } from "@/components/ui";
 import { ApiError } from "@/lib/client-api";
 
 export default function LoginPage() {
   const { login, user, loading } = useAuth();
-  const { theme, toggle } = useTheme();
   const router = useRouter();
   const [email, setEmail] = useState("admin@space-cots.local");
   const [password, setPassword] = useState("admin1234");
@@ -37,11 +35,6 @@ export default function LoginPage() {
   return (
     <div className="relative flex min-h-screen items-center justify-center bg-background px-4">
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,_color-mix(in_oklab,var(--accent)_18%,transparent),_transparent_40%),radial-gradient(circle_at_80%_0%,_color-mix(in_oklab,var(--accent)_10%,transparent),_transparent_35%)]" />
-      <div className="absolute right-4 top-4">
-        <Button variant="ghost" size="sm" onClick={toggle} type="button">
-          {theme === "dark" ? "라이트" : "다크"}
-        </Button>
-      </div>
 
       <Panel className="relative w-full max-w-md space-y-6 p-6 sm:p-8">
         <div>

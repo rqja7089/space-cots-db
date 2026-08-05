@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { PartBadges } from "@/components/part-badges";
 import { Badge, Button, Input, PageHeader, Panel, Select } from "@/components/ui";
 import {
   apiFetch,
@@ -10,6 +9,7 @@ import {
   toggleCompareId,
 } from "@/lib/client-api";
 import {
+  AEC_Q_LABELS,
   CATEGORY_LABELS,
   GRADE_LABELS,
   LIFECYCLE_LABELS,
@@ -88,11 +88,23 @@ export default function PartsPage() {
     setCompare(toggleCompareId(id));
   }
 
+  function gradeLabel(part: Part) {
+    const grade = part.spaceQualification?.qualificationLevel;
+    if (!grade) return "—";
+    return GRADE_LABELS[grade] ?? grade;
+  }
+
+  function lifecycleTone(status: string) {
+    if (status === "ACTIVE") return "ok" as const;
+    if (status === "NRND") return "warn" as const;
+    return "danger" as const;
+  }
+
   return (
     <div>
       <PageHeader
         title="Qualified Parts List"
-        description="JAXA QPL/QML style catalog — filter by category, radiation grade, lifecycle, supplier"
+        description="JAXA QPL/QML style catalog — filter by category, qualification grade, lifecycle, supplier"
         actions={
           <>
             <Link href="/parts/register">
@@ -223,24 +235,27 @@ export default function PartsPage() {
               <table className="min-w-full text-left text-sm">
                 <thead className="bg-surface-2 text-xs uppercase tracking-wide text-muted">
                   <tr>
+                    <th className="px-4 py-3">카테고리</th>
                     <th className="px-4 py-3">부품번호</th>
                     <th className="px-4 py-3">제조사</th>
                     <th className="px-4 py-3">상태</th>
-                    <th className="px-4 py-3">TID</th>
-                    <th className="px-4 py-3">온도</th>
+                    <th className="px-4 py-3">등급</th>
+                    <th className="px-4 py-3">AEC-Q</th>
                     <th className="px-4 py-3">갱신</th>
                     <th className="px-4 py-3" />
                   </tr>
                 </thead>
                 <tbody>
                   {data.items.map((part) => {
-                    const q = part.spaceQualification;
                     const selected = compareIds.includes(part.id);
                     return (
                       <tr
                         key={part.id}
                         className="border-t border-border hover:bg-surface-2/50"
                       >
+                        <td className="px-4 py-3">
+                          {CATEGORY_LABELS[part.category] ?? part.category}
+                        </td>
                         <td className="px-4 py-3">
                           <Link
                             href={`/parts/${part.id}`}
@@ -251,18 +266,28 @@ export default function PartsPage() {
                         </td>
                         <td className="px-4 py-3">{part.manufacturer}</td>
                         <td className="px-4 py-3">
-                          <PartBadges part={part} />
+                          <Badge tone={lifecycleTone(part.lifecycleStatus)}>
+                            {LIFECYCLE_LABELS[part.lifecycleStatus] ??
+                              part.lifecycleStatus}
+                          </Badge>
                         </td>
-                        <td className="px-4 py-3 font-mono text-xs">
-                          {q?.radiationTidKrad != null
-                            ? `${q.radiationTidKrad} krad`
-                            : "—"}
+                        <td className="px-4 py-3">
+                          <Badge
+                            tone={
+                              gradeLabel(part) === "미검증" ? "danger" : "accent"
+                            }
+                          >
+                            {gradeLabel(part)}
+                          </Badge>
                         </td>
-                        <td className="px-4 py-3 font-mono text-xs">
-                          {q?.operatingTempMin != null &&
-                          q?.operatingTempMax != null
-                            ? `${q.operatingTempMin}~${q.operatingTempMax}°C`
-                            : "—"}
+                        <td className="px-4 py-3">
+                          {part.aecQStatus && part.aecQStatus !== "NONE" ? (
+                            <Badge tone="ok">
+                              {AEC_Q_LABELS[part.aecQStatus] ?? part.aecQStatus}
+                            </Badge>
+                          ) : (
+                            <Badge>미인증</Badge>
+                          )}
                         </td>
                         <td className="px-4 py-3 text-xs text-muted">
                           {formatDate(part.updatedAt)}
@@ -285,12 +310,14 @@ export default function PartsPage() {
           ) : (
             <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
               {data.items.map((part) => {
-                const q = part.spaceQualification;
                 const selected = compareIds.includes(part.id);
                 return (
                   <Panel key={part.id} className="flex flex-col gap-3">
                     <div className="flex items-start justify-between gap-2">
                       <div>
+                        <p className="text-xs text-muted">
+                          {CATEGORY_LABELS[part.category] ?? part.category}
+                        </p>
                         <Link
                           href={`/parts/${part.id}`}
                           className="font-mono text-sm font-semibold text-accent hover:underline"
@@ -307,24 +334,35 @@ export default function PartsPage() {
                         {selected ? "비교중" : "비교"}
                       </Button>
                     </div>
-                    <PartBadges part={part} />
+                    <div className="flex flex-wrap gap-1.5">
+                      <Badge tone={lifecycleTone(part.lifecycleStatus)}>
+                        {LIFECYCLE_LABELS[part.lifecycleStatus] ??
+                          part.lifecycleStatus}
+                      </Badge>
+                      <Badge
+                        tone={
+                          gradeLabel(part) === "미검증" ? "danger" : "accent"
+                        }
+                      >
+                        {gradeLabel(part)}
+                      </Badge>
+                      <Badge
+                        tone={
+                          part.aecQStatus && part.aecQStatus !== "NONE"
+                            ? "ok"
+                            : "neutral"
+                        }
+                      >
+                        AEC-Q{" "}
+                        {AEC_Q_LABELS[part.aecQStatus ?? "NONE"] ?? "미인증"}
+                      </Badge>
+                    </div>
                     <p className="line-clamp-2 text-xs text-muted">
                       {part.description ?? "설명 없음"}
                     </p>
-                    <div className="mt-auto flex flex-wrap gap-2 text-[11px] text-muted">
-                      <Badge>
-                        TID{" "}
-                        {q?.radiationTidKrad != null
-                          ? `${q.radiationTidKrad}`
-                          : "—"}
-                      </Badge>
-                      <Badge>
-                        {q?.operatingTempMin != null
-                          ? `${q.operatingTempMin}~${q.operatingTempMax}°C`
-                          : "온도 —"}
-                      </Badge>
-                      <Badge>heritage {part._count?.heritage ?? 0}</Badge>
-                    </div>
+                    <p className="mt-auto text-[11px] text-muted">
+                      갱신 {formatDate(part.updatedAt)}
+                    </p>
                   </Panel>
                 );
               })}

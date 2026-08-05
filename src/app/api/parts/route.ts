@@ -42,9 +42,6 @@ export async function GET(request: Request) {
       tempMax: searchParams.get("tempMax")
         ? Number(searchParams.get("tempMax"))
         : undefined,
-      tidMin: searchParams.get("tidMin")
-        ? Number(searchParams.get("tidMin"))
-        : undefined,
     });
 
     const orderBy = buildPartOrderBy(

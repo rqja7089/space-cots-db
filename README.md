@@ -2,7 +2,7 @@
 
 위성/발사체 설계자를 위한 **상용 전자부품(COTS) 우주 환경 적합성** 내부 데이터베이스.
 
-ESA ESCC / EEE-INST 계열 및 JAXA 우주용 부품 관행을 참고해 방사선·온도·등급·heritage·대체부품을 검색·비교합니다.
+ESA ESCC / EEE-INST 계열 및 JAXA 우주용 부품 관행을 참고해 온도·등급·heritage·대체부품을 검색·비교합니다.
 
 ## 기술 스택
 
@@ -81,8 +81,10 @@ Dev auth: `DEV_AUTH_BYPASS=true` (default in `.env.example`) or login headers.
 | 경로 | 기능 |
 |------|------|
 | `/parts` | Qualified parts list (홈) |
-| `/qpl` | JAXA / ESA QPL List |
-| `/documents` | 검증 절차서·프로세스 업로드/조회 |
+| `/qpl/jaxa` | JAXA QPL List |
+| `/qpl/esa` | ESA QPL List |
+| `/documents/process` | Verification Process 업로드/조회 |
+| `/documents/procedure` | Verification Procedure(부품 종류별) 업로드/조회 |
 | `/compare` | 부품 비교 |
 | `/admin` | CRUD·엑셀·승인 |
 | `/about` | 면책·소개 |
@@ -92,9 +94,9 @@ Dev auth: `DEV_AUTH_BYPASS=true` (default in `.env.example`) or login headers.
 
 ## 스키마 하이라이트 (리뷰 포인트)
 
-- `Part.isUnverified` — 방사선 데이터 없으면 미검증 배지
+- `Part.isUnverified` — 적합성 등급이 UNVERIFIED이면 미검증 배지
 - `LifecycleStatus.NRND` — 단종 임박 알림
-- `SpaceQualification` — TID(krad), SEE, latch-up, 온도, screening, Grade1/2/3
+- `SpaceQualification` — 온도, screening, derating, Grade1/2/3
 - `Heritage` — ESA/JAXA/NASA/KARI, 궤도, 비행 결과
 - `ApprovalRequest` — CREATE/UPDATE/DELETE/IMPORT 승인 워크플로
 - `AuditLog` — before/after JSON 변경 이력

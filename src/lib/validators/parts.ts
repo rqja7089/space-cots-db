@@ -15,18 +15,17 @@ export const partCategorySchema = z.enum([
 ]);
 
 export const marketClassSchema = z.enum(["AUTOMOTIVE", "INDUSTRIAL"]);
-
+export const aecQStatusSchema = z.enum([
+  "NONE",
+  "GRADE_0",
+  "GRADE_1",
+  "GRADE_2",
+]);
 export const lifecycleStatusSchema = z.enum(["ACTIVE", "NRND", "OBSOLETE"]);
 export const rohsStatusSchema = z.enum([
   "COMPLIANT",
   "NON_COMPLIANT",
   "UNKNOWN",
-]);
-export const seeStatusSchema = z.enum([
-  "IMMUNE",
-  "SENSITIVE",
-  "UNKNOWN",
-  "NOT_TESTED",
 ]);
 export const yesNoSchema = z.enum(["Y", "N"]);
 export const qualificationLevelSchema = z.enum([
@@ -46,7 +45,6 @@ export const orbitTypeSchema = z.enum([
 ]);
 export const heritageResultSchema = z.enum(["NOMINAL", "ANOMALY", "UNKNOWN"]);
 export const testTypeSchema = z.enum([
-  "RADIATION",
   "THERMAL_VACUUM",
   "VIBRATION",
   "SHOCK",
@@ -56,9 +54,6 @@ export const testTypeSchema = z.enum([
 ]);
 
 export const spaceQualificationInputSchema = z.object({
-  radiationTidKrad: z.number().nonnegative().nullable().optional(),
-  radiationSeeStatus: seeStatusSchema.optional(),
-  latchUpTested: yesNoSchema.nullable().optional(),
   operatingTempMin: z.number().int().nullable().optional(),
   operatingTempMax: z.number().int().nullable().optional(),
   screeningLevel: z.string().max(200).nullable().optional(),
@@ -68,7 +63,12 @@ export const spaceQualificationInputSchema = z.object({
 });
 
 const optionalUrl = z
-  .union([z.string().url(), z.literal(""), z.null()])
+  .union([
+    z.string().url(),
+    z.string().regex(/^\/api\/files\/.+/),
+    z.literal(""),
+    z.null(),
+  ])
   .optional();
 
 export const createPartSchema = z.object({
@@ -82,6 +82,7 @@ export const createPartSchema = z.object({
   ratings: z.string().max(500).nullable().optional(),
   partGrade: z.string().max(120).nullable().optional(),
   marketClass: marketClassSchema.optional(),
+  aecQStatus: aecQStatusSchema.optional(),
   registrationNumber: z.string().max(200).nullable().optional(),
   specSheetUrl: optionalUrl,
   rohsStatus: rohsStatusSchema.optional(),
@@ -134,22 +135,13 @@ export const partSupplierLinkSchema = z.object({
   notes: z.string().max(2000).nullable().optional(),
 });
 
-/** Radiation data present → verified; otherwise UNVERIFIED / isUnverified */
 export function deriveVerification(qual?: {
-  radiationTidKrad?: number | null;
-  radiationSeeStatus?: string;
   qualificationLevel?: string;
 } | null) {
-  const hasRad =
-    qual != null &&
-    (qual.radiationTidKrad != null ||
-      (qual.radiationSeeStatus != null &&
-        qual.radiationSeeStatus !== "NOT_TESTED"));
+  const qualificationLevel = qual?.qualificationLevel ?? "UNVERIFIED";
 
   return {
-    isUnverified: !hasRad,
-    qualificationLevel: hasRad
-      ? (qual?.qualificationLevel ?? "CUSTOM")
-      : "UNVERIFIED",
+    isUnverified: qualificationLevel === "UNVERIFIED",
+    qualificationLevel,
   };
 }

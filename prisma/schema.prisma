@@ -56,6 +56,14 @@ enum MarketClass {
   INDUSTRIAL
 }
 
+/// AEC-Q 인증 등급
+enum AecQStatus {
+  NONE // 미인증
+  GRADE_0
+  GRADE_1
+  GRADE_2
+}
+
 enum LifecycleStatus {
   ACTIVE // 생산중
   NRND // 단종예정 (Not Recommended for New Designs)
@@ -84,6 +92,8 @@ model Part {
   partGrade       String?         @map("part_grade")
   /// Automotive / Industrial
   marketClass     MarketClass     @default(INDUSTRIAL) @map("market_class")
+  /// AEC-Q 인증 등급 (미인증 / Grade 0 / 1 / 2)
+  aecQStatus      AecQStatus      @default(NONE) @map("aec_q_status")
   /// 등록번호
   registrationNumber String?      @map("registration_number")
   /// 사양서 파일 URL (QPL 다운로드용, 없으면 datasheetUrl 사용)
@@ -91,7 +101,7 @@ model Part {
   rohsStatus      RohsStatus      @default(UNKNOWN) @map("rohs_status")
   lifecycleStatus LifecycleStatus @default(ACTIVE) @map("lifecycle_status")
 
-  /// 방사선 데이터 없으면 true → UI에서 "미검증" 배지
+  /// 적합성 등급이 UNVERIFIED이면 true → UI에서 "미검증" 배지
   isUnverified Boolean @default(true) @map("is_unverified")
 
   /// ESA EPPL / ESCC QPL listed
@@ -123,24 +133,18 @@ model Part {
   @@index([jaxaQplListed])
   @@index([registrationNumber])
   @@index([marketClass])
+  @@index([aecQStatus])
   @@map("parts")
 }
 
 // ─── Space qualification (ESA/JAXA-style attributes) ───────────
-
-enum SeeStatus {
-  IMMUNE
-  SENSITIVE
-  UNKNOWN
-  NOT_TESTED
-}
 
 enum YesNo {
   Y
   N
 }
 
-/// Grade1/2/3 ≈ ESA/NASA-style quality levels; UNVERIFIED when rad data missing
+/// Grade1/2/3 ≈ ESA/NASA-style quality levels
 enum QualificationLevel {
   GRADE_1
   GRADE_2
@@ -153,11 +157,6 @@ model SpaceQualification {
   id     String @id @default(cuid())
   partId String @unique @map("part_id")
   part   Part   @relation(fields: [partId], references: [id], onDelete: Cascade)
-
-  /// Total Ionizing Dose (krad(Si))
-  radiationTidKrad Float?     @map("radiation_tid_krad")
-  radiationSeeStatus SeeStatus @default(NOT_TESTED) @map("radiation_see_status")
-  latchUpTested    YesNo?     @map("latch_up_tested")
 
   operatingTempMin Int? @map("operating_temp_min")
   operatingTempMax Int? @map("operating_temp_max")
@@ -173,7 +172,6 @@ model SpaceQualification {
   updatedAt DateTime @updatedAt @map("updated_at")
 
   @@index([qualificationLevel])
-  @@index([radiationTidKrad])
   @@index([operatingTempMin, operatingTempMax])
   @@map("space_qualifications")
 }
@@ -226,7 +224,6 @@ model Heritage {
 // ─── Test reports ──────────────────────────────────────────────
 
 enum TestType {
-  RADIATION
   THERMAL_VACUUM
   VIBRATION
   SHOCK
@@ -389,11 +386,18 @@ model Document {
   title       String
   docType     DocumentType @map("doc_type")
   description String?
+  /// 검증 절차서 대상 부품 종류 (절차서에 사용)
+  partCategory PartCategory? @map("part_category")
+  /// Preview / download file (PDF after Word conversion)
   fileName    String       @map("file_name")
   fileKey     String       @map("file_key")
   fileUrl     String       @map("file_url")
   contentType String       @map("content_type")
   sizeBytes   Int          @map("size_bytes")
+  /// Original Word upload when converted to PDF for preview
+  originalFileName String? @map("original_file_name")
+  originalFileKey  String? @map("original_file_key")
+  originalFileUrl  String? @map("original_file_url")
   version     String?
 
   uploadedById String? @map("uploaded_by_id")
@@ -403,6 +407,7 @@ model Document {
   updatedAt DateTime @updatedAt @map("updated_at")
 
   @@index([docType])
+  @@index([partCategory])
   @@index([createdAt])
   @@map("documents")
 }

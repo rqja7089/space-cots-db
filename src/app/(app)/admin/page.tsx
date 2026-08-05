@@ -12,7 +12,7 @@ import {
   Textarea,
 } from "@/components/ui";
 import { apiFetch, ApiError } from "@/lib/client-api";
-import { CATEGORY_LABELS, formatDate } from "@/lib/labels";
+import { CATEGORY_LABELS, AEC_Q_LABELS, formatDate } from "@/lib/labels";
 import type { Paginated, Part } from "@/lib/types";
 
 type Approval = {
@@ -50,8 +50,7 @@ export default function AdminPage() {
     packageType: "",
     datasheetUrl: "",
     lifecycleStatus: "ACTIVE",
-    radiationTidKrad: "",
-    radiationSeeStatus: "NOT_TESTED",
+    aecQStatus: "NONE",
     operatingTempMin: "",
     operatingTempMax: "",
     qualificationLevel: "UNVERIFIED",
@@ -98,11 +97,8 @@ export default function AdminPage() {
       packageType: form.packageType || null,
       datasheetUrl: form.datasheetUrl || null,
       lifecycleStatus: form.lifecycleStatus,
+      aecQStatus: form.aecQStatus,
       spaceQualification: {
-        radiationTidKrad: form.radiationTidKrad
-          ? Number(form.radiationTidKrad)
-          : null,
-        radiationSeeStatus: form.radiationSeeStatus,
         operatingTempMin: form.operatingTempMin
           ? Number(form.operatingTempMin)
           : null,
@@ -142,7 +138,6 @@ export default function AdminPage() {
         description: "",
         packageType: "",
         datasheetUrl: "",
-        radiationTidKrad: "",
         screeningLevel: "",
       }));
       await refresh();
@@ -210,10 +205,7 @@ export default function AdminPage() {
       packageType: part.packageType ?? "",
       datasheetUrl: part.datasheetUrl ?? "",
       lifecycleStatus: part.lifecycleStatus,
-      radiationTidKrad:
-        part.spaceQualification?.radiationTidKrad?.toString() ?? "",
-      radiationSeeStatus:
-        part.spaceQualification?.radiationSeeStatus ?? "NOT_TESTED",
+      aecQStatus: part.aecQStatus ?? "NONE",
       operatingTempMin:
         part.spaceQualification?.operatingTempMin?.toString() ?? "",
       operatingTempMax:
@@ -326,28 +318,6 @@ export default function AdminPage() {
               }
             />
           </Field>
-          <Field label="TID (krad)">
-            <Input
-              type="number"
-              value={form.radiationTidKrad}
-              onChange={(e) =>
-                setForm((f) => ({ ...f, radiationTidKrad: e.target.value }))
-              }
-            />
-          </Field>
-          <Field label="SEE">
-            <Select
-              value={form.radiationSeeStatus}
-              onChange={(e) =>
-                setForm((f) => ({ ...f, radiationSeeStatus: e.target.value }))
-              }
-            >
-              <option value="NOT_TESTED">미시험</option>
-              <option value="IMMUNE">내성</option>
-              <option value="SENSITIVE">민감</option>
-              <option value="UNKNOWN">미상</option>
-            </Select>
-          </Field>
           <Field label="검증등급">
             <Select
               value={form.qualificationLevel}
@@ -356,10 +326,27 @@ export default function AdminPage() {
               }
             >
               <option value="UNVERIFIED">미검증</option>
-              <option value="GRADE_1">Grade 1</option>
-              <option value="GRADE_2">Grade 2</option>
-              <option value="GRADE_3">Grade 3</option>
+              <option value="GRADE_1">Class 1</option>
+              <option value="GRADE_2">Class 2</option>
+              <option value="GRADE_3">Class 3</option>
               <option value="CUSTOM">Custom</option>
+            </Select>
+          </Field>
+          <Field label="AEC-Q 인증여부">
+            <Select
+              value={form.aecQStatus}
+              onChange={(e) =>
+                setForm((f) => ({
+                  ...f,
+                  aecQStatus: e.target.value,
+                }))
+              }
+            >
+              {Object.entries(AEC_Q_LABELS).map(([k, v]) => (
+                <option key={k} value={k}>
+                  {v}
+                </option>
+              ))}
             </Select>
           </Field>
           <Field label="온도 min">

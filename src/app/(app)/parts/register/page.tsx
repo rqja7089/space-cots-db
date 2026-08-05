@@ -11,22 +11,23 @@ import {
   Textarea,
 } from "@/components/ui";
 import { apiFetch, ApiError } from "@/lib/client-api";
-import { CATEGORY_LABELS } from "@/lib/labels";
+import { AEC_Q_LABELS, CATEGORY_LABELS } from "@/lib/labels";
 
 export default function RegisterPartPage() {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const [datasheetFile, setDatasheetFile] = useState<File | null>(null);
+  const [manualFile, setManualFile] = useState<File | null>(null);
   const [form, setForm] = useState({
     category: "RESISTOR",
     partNumber: "",
     manufacturer: "",
-    datasheetUrl: "",
     ratings: "",
     partGrade: "",
     marketClass: "INDUSTRIAL",
+    aecQStatus: "NONE",
     description: "",
-    userManualUrl: "",
     registrationNumber: "",
   });
 
@@ -34,23 +35,42 @@ export default function RegisterPartPage() {
     setForm((f) => ({ ...f, [key]: value }));
   }
 
+  async function uploadPdf(file: File, folder: string) {
+    const body = new FormData();
+    body.append("file", file);
+    body.append("folder", folder);
+    const uploaded = await apiFetch<{ url: string }>("/api/uploads", {
+      method: "POST",
+      body,
+    });
+    return uploaded.url;
+  }
+
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     setPending(true);
     setError(null);
     try {
+      const datasheetUrl = datasheetFile
+        ? await uploadPdf(datasheetFile, "datasheets")
+        : null;
+      const userManualUrl = manualFile
+        ? await uploadPdf(manualFile, "manuals")
+        : null;
+
       const part = await apiFetch<{ id: string }>("/api/parts", {
         method: "POST",
         body: JSON.stringify({
           category: form.category,
           partNumber: form.partNumber,
           manufacturer: form.manufacturer,
-          datasheetUrl: form.datasheetUrl || null,
+          datasheetUrl,
           ratings: form.ratings || null,
           partGrade: form.partGrade || null,
           marketClass: form.marketClass,
+          aecQStatus: form.aecQStatus,
           description: form.description || null,
-          userManualUrl: form.userManualUrl || null,
+          userManualUrl,
           registrationNumber: form.registrationNumber || null,
         }),
       });
@@ -100,12 +120,11 @@ export default function RegisterPartPage() {
               onChange={(e) => set("manufacturer", e.target.value)}
             />
           </Field>
-          <Field label="데이터시트 URL">
+          <Field label="데이터시트 (PDF)">
             <Input
-              type="url"
-              placeholder="https://"
-              value={form.datasheetUrl}
-              onChange={(e) => set("datasheetUrl", e.target.value)}
+              type="file"
+              accept=".pdf,application/pdf"
+              onChange={(e) => setDatasheetFile(e.target.files?.[0] ?? null)}
             />
           </Field>
           <Field label="정격">
@@ -117,7 +136,7 @@ export default function RegisterPartPage() {
           </Field>
           <Field label="부품 등급">
             <Input
-              placeholder="예: Grade 1, AEC-Q200, Commercial"
+              placeholder="예: Class 1, Commercial"
               value={form.partGrade}
               onChange={(e) => set("partGrade", e.target.value)}
             />
@@ -131,6 +150,18 @@ export default function RegisterPartPage() {
               <option value="INDUSTRIAL">Industrial</option>
             </Select>
           </Field>
+          <Field label="AEC-Q 인증여부">
+            <Select
+              value={form.aecQStatus}
+              onChange={(e) => set("aecQStatus", e.target.value)}
+            >
+              {Object.entries(AEC_Q_LABELS).map(([k, v]) => (
+                <option key={k} value={k}>
+                  {v}
+                </option>
+              ))}
+            </Select>
+          </Field>
           <Field label="등록번호">
             <Input
               placeholder="사내 등록번호 / QPL 참조번호"
@@ -138,12 +169,11 @@ export default function RegisterPartPage() {
               onChange={(e) => set("registrationNumber", e.target.value)}
             />
           </Field>
-          <Field label="사용자설명서 URL">
+          <Field label="사용자설명서 (PDF)">
             <Input
-              type="url"
-              placeholder="https://"
-              value={form.userManualUrl}
-              onChange={(e) => set("userManualUrl", e.target.value)}
+              type="file"
+              accept=".pdf,application/pdf"
+              onChange={(e) => setManualFile(e.target.files?.[0] ?? null)}
             />
           </Field>
           <div className="md:col-span-2">

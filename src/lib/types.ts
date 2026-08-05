@@ -14,6 +14,7 @@ export type PartCategory =
   | "OTHER";
 
 export type MarketClass = "AUTOMOTIVE" | "INDUSTRIAL";
+export type AecQStatus = "NONE" | "GRADE_0" | "GRADE_1" | "GRADE_2";
 
 export type LifecycleStatus = "ACTIVE" | "NRND" | "OBSOLETE";
 export type QualificationLevel =
@@ -26,9 +27,6 @@ export type QualificationLevel =
 export type SpaceQualification = {
   id: string;
   partId: string;
-  radiationTidKrad: number | null;
-  radiationSeeStatus: string;
-  latchUpTested: "Y" | "N" | null;
   operatingTempMin: number | null;
   operatingTempMax: number | null;
   screeningLevel: string | null;
@@ -75,6 +73,7 @@ export type Part = {
   ratings?: string | null;
   partGrade?: string | null;
   marketClass?: MarketClass;
+  aecQStatus?: AecQStatus;
   registrationNumber?: string | null;
   specSheetUrl?: string | null;
   rohsStatus: string;

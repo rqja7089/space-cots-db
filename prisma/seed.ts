@@ -56,7 +56,7 @@ async function main() {
     },
   });
 
-  const radHardFpga = await prisma.part.upsert({
+  const qualifiedComparator = await prisma.part.upsert({
     where: {
       partNumber_manufacturer: {
         partNumber: "LM139AWRLQMLV",
@@ -70,19 +70,22 @@ async function main() {
       registrationNumber: "ESCC 2260 / JAXA-QTS sample",
       partGrade: "Grade 1",
       marketClass: "INDUSTRIAL",
+      aecQStatus: "NONE",
       ratings: "±5mV offset, -55~125°C",
       category: "IC",
+      description: "Quad differential comparator, QMLV qualified",
     },
     create: {
       partNumber: "LM139AWRLQMLV",
       manufacturer: "Texas Instruments",
       category: "IC",
-      description: "Quad differential comparator, QMLV radiation hardened",
+      description: "Quad differential comparator, QMLV qualified",
       packageType: "CFP",
       datasheetUrl: "https://www.ti.com/lit/ds/symlink/lm139.pdf",
       ratings: "±5mV offset, -55~125°C",
       partGrade: "Grade 1",
       marketClass: "INDUSTRIAL",
+      aecQStatus: "NONE",
       registrationNumber: "ESCC 2260 / JAXA-QTS sample",
       rohsStatus: "COMPLIANT",
       lifecycleStatus: "ACTIVE",
@@ -92,9 +95,6 @@ async function main() {
       qplReference: "ESCC 2260 / JAXA-QTS sample",
       spaceQualification: {
         create: {
-          radiationTidKrad: 100,
-          radiationSeeStatus: "IMMUNE",
-          latchUpTested: "Y",
           operatingTempMin: -55,
           operatingTempMax: 125,
           screeningLevel: "QMLV",
@@ -115,15 +115,6 @@ async function main() {
           },
         ],
       },
-      testReports: {
-        create: [
-          {
-            testType: "RADIATION",
-            testDate: new Date("2021-11-01"),
-            resultSummary: "TID 100 krad(Si) pass, no SEL observed",
-          },
-        ],
-      },
     },
   });
 
@@ -139,6 +130,7 @@ async function main() {
       ratings: "0.1uF 50V X7R",
       partGrade: "Commercial",
       marketClass: "AUTOMOTIVE",
+      aecQStatus: "GRADE_1",
     },
     create: {
       partNumber: "GRM188R71H104KA93",
@@ -149,17 +141,17 @@ async function main() {
       ratings: "0.1uF 50V X7R",
       partGrade: "Commercial",
       marketClass: "AUTOMOTIVE",
+      aecQStatus: "GRADE_1",
       rohsStatus: "COMPLIANT",
       lifecycleStatus: "NRND",
       isUnverified: true,
       spaceQualification: {
         create: {
-          radiationSeeStatus: "NOT_TESTED",
           operatingTempMin: -55,
           operatingTempMax: 125,
           screeningLevel: "Commercial",
           qualificationLevel: "UNVERIFIED",
-          notes: "Radiation data missing — show 미검증 badge",
+          notes: "Qualification evidence pending",
         },
       },
       suppliers: { create: [{ supplierId: murata.id }] },
@@ -179,6 +171,7 @@ async function main() {
       category: "IC",
       partGrade: "Grade 3",
       marketClass: "INDUSTRIAL",
+      aecQStatus: "NONE",
       ratings: "±10µV Vos",
     },
     create: {
@@ -190,15 +183,13 @@ async function main() {
       ratings: "±10µV Vos",
       partGrade: "Grade 3",
       marketClass: "INDUSTRIAL",
+      aecQStatus: "NONE",
       lifecycleStatus: "ACTIVE",
       isUnverified: false,
       esaQplListed: false,
       jaxaQplListed: false,
       spaceQualification: {
         create: {
-          radiationTidKrad: 30,
-          radiationSeeStatus: "SENSITIVE",
-          latchUpTested: "Y",
           operatingTempMin: -40,
           operatingTempMax: 85,
           screeningLevel: "Commercial + lot screening",
@@ -214,20 +205,24 @@ async function main() {
     where: {
       partId_alternatePartId: {
         partId: commercialOpamp.id,
-        alternatePartId: radHardFpga.id,
+        alternatePartId: qualifiedComparator.id,
       },
     },
     update: {},
     create: {
       partId: commercialOpamp.id,
-      alternatePartId: radHardFpga.id,
+      alternatePartId: qualifiedComparator.id,
       compatibilityNote: "Functional alternate only — package/pinout differ",
     },
   });
 
   console.log("Seed complete:", {
     admin: admin.email,
-    parts: [radHardFpga.partNumber, ceramicCap.partNumber, commercialOpamp.partNumber],
+    parts: [
+      qualifiedComparator.partNumber,
+      ceramicCap.partNumber,
+      commercialOpamp.partNumber,
+    ],
   });
 }
 
