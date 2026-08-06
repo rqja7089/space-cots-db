@@ -1,14 +1,54 @@
 import "dotenv/config";
 import bcrypt from "bcryptjs";
-import { PrismaPg } from "@prisma/adapter-pg";
-import { PrismaClient } from "../src/generated/prisma/client";
+import type { PrismaClient } from "../src/generated/prisma/client";
+import { PrismaClient as PrismaClientCtor } from "../src/generated/prisma/client";
 
-const adapter = new PrismaPg({
-  connectionString: process.env.DATABASE_URL!,
-});
-const prisma = new PrismaClient({ adapter });
+async function createClient(): Promise<PrismaClient> {
+  const offline =
+    process.env.OFFLINE_MODE === "1" ||
+    process.env.OFFLINE_MODE === "true" ||
+    process.env.OFFLINE_MODE === "yes";
+
+  if (offline) {
+    const { createOfflinePrisma, ensureOfflineDbReady } = await import(
+      "../src/lib/offline-db"
+    );
+    await ensureOfflineDbReady();
+    return createOfflinePrisma();
+  }
+
+  const { PrismaPg } = await import("@prisma/adapter-pg");
+  if (!process.env.DATABASE_URL) {
+    throw new Error("DATABASE_URL is not set");
+  }
+  const adapter = new PrismaPg({
+    connectionString: process.env.DATABASE_URL,
+  });
+  return new PrismaClientCtor({ adapter });
+}
 
 async function main() {
+  const prisma = await createClient();
+  try {
+    await seedAll(prisma);
+  } finally {
+    await prisma.$disconnect();
+    const offline =
+      process.env.OFFLINE_MODE === "1" ||
+      process.env.OFFLINE_MODE === "true" ||
+      process.env.OFFLINE_MODE === "yes";
+    if (offline) {
+      try {
+        const { closeOfflineDb } = await import("../src/lib/offline-db");
+        await closeOfflineDb();
+      } catch {
+        // ignore
+      }
+    }
+  }
+}
+
+async function seedAll(prisma: PrismaClient) {
   const passwordHash = await bcrypt.hash("admin1234", 12);
 
   const admin = await prisma.user.upsert({
@@ -226,11 +266,7 @@ async function main() {
   });
 }
 
-main()
-  .catch((e) => {
-    console.error(e);
-    process.exit(1);
-  })
-  .finally(async () => {
-    await prisma.$disconnect();
-  });
+main().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});

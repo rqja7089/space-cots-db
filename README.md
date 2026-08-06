@@ -57,6 +57,41 @@ npm run dev   # http://127.0.0.1:3456
 
 > Windows에서 3000번대 포트가 Hyper-V에 예약된 경우 `3456`을 사용합니다.
 
+## 오프라인 실행 (권장 — exe 대체)
+
+Docker·PostgreSQL·인터넷 없이 **프로젝트/포터블 폴더만**으로 실행합니다.  
+DB는 프로세스 안 WASM Postgres([PGlite](https://github.com/electric-sql/pglite))를 씁니다.
+
+### 개발 트리에서 바로 실행
+
+```bash
+npm install
+npm run offline:start
+```
+
+브라우저가 `http://127.0.0.1:3456` 으로 열립니다. 데이터는 `offline-data/`에 저장됩니다.
+
+### 포터블 패키지 (다른 PC로 복사)
+
+```bash
+npm run offline:build
+```
+
+결과물:
+
+- `dist-offline/SpaceCotsDB-Offline/` — 폴더 통째로 복사
+- `dist-offline/SpaceCotsDB-Offline.zip` — 압축본
+
+| OS | 실행 |
+|----|------|
+| Windows | `Start-Space-COTS-DB.bat` 더블클릭 |
+| macOS | `Start-Space-COTS-DB.command` 더블클릭 |
+| Linux | `./Start-Space-COTS-DB.sh` |
+
+필요 조건: **Node.js 20+** 만 설치되어 있으면 됩니다 (별도 DB 설치 없음).
+
+데모 계정: `admin@space-cots.local` / `admin1234` (기본 `DEV_AUTH_BYPASS=true`)
+
 ## API (Step 2)
 
 Dev auth: `DEV_AUTH_BYPASS=true` (default in `.env.example`) or login headers.
