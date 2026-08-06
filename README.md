@@ -26,9 +26,10 @@ space-cots-db/
 │   ├── generated/prisma/      # prisma generate 결과 (gitignore)
 │   └── lib/
 │       ├── db.ts              # PrismaClient 싱글톤
-│       └── storage/types.ts   # 파일 스토리지 추상화 (local | s3)
+│       └── storage/           # local | Vercel Blob 스토리지
 ├── docker-compose.yml         # 로컬 PostgreSQL
 ├── Dockerfile                 # 프로덕션 컨테이너
+├── vercel.json                # Vercel 리전 등
 ├── .env.example
 └── package.json
 ```
@@ -56,6 +57,28 @@ npm run dev   # http://127.0.0.1:3456
 ```
 
 > Windows에서 3000번대 포트가 Hyper-V에 예약된 경우 `3456`을 사용합니다.
+
+## Vercel 배포
+
+1. [Vercel](https://vercel.com)에서 GitHub 리포 `space-cots-db`를 Import합니다.
+2. **Storage**에서 PostgreSQL(Neon 등)과 **Blob** 스토어를 추가합니다. `DATABASE_URL`, `BLOB_READ_WRITE_TOKEN`이 프로젝트에 연결됩니다.
+3. Environment Variables에 아래를 설정합니다.
+
+| 변수 | 값 |
+|------|-----|
+| `DATABASE_URL` | Neon/Vercel Postgres 연결 문자열 (풀링 URL 권장, `sslmode=require`) |
+| `BLOB_READ_WRITE_TOKEN` | Blob 스토어 토큰 (스토어 연결 시 자동) |
+| `STORAGE_DRIVER` | `blob` |
+| `AUTH_SECRET` | 긴 랜덤 문자열 |
+| `NEXTAUTH_URL` | 배포 URL (예: `https://your-app.vercel.app`) |
+| `DEV_AUTH_BYPASS` | `false` |
+| `CONVERTAPI_SECRET` | Word→PDF가 필요할 때만 |
+
+4. Deploy 후 시드가 필요하면 로컬에서 프로덕션 DB를 가리켜 `npm run db:seed`를 실행합니다.
+
+빌드 시 `vercel-build` 스크립트가 `prisma migrate deploy` 후 `next build`를 실행합니다.
+
+> 서버 업로드 한도는 Vercel 기준 약 4.5MB입니다. 더 큰 파일은 이후 클라이언트 직접 업로드로 확장할 수 있습니다.
 
 ## API (Step 2)
 

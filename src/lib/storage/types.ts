@@ -1,6 +1,6 @@
 /**
  * Storage abstraction for datasheets / verification documents.
- * Drivers: local filesystem (default) or S3-compatible object storage.
+ * Drivers: local filesystem (default), Vercel Blob (`blob`), or S3 (stub).
  */
 
 export type StoredObject = {
