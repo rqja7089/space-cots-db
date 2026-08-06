@@ -49,8 +49,15 @@ next-env.d.ts
 .pgdata/
 .tools/
 
+# Offline portable runtime data / build output
+.offline-data/
+.offline-build-seed/
+/offline-data/
+/dist-offline/
+
 # Prisma agent skill copies
 /.agents/
 /.claude/
 /.windsurf/
 /skills-lock.json
+dist-exe/

@@ -12,20 +12,28 @@
     "db:push": "prisma db push",
     "db:studio": "prisma studio",
     "db:seed": "tsx prisma/seed.ts",
-    "postinstall": "prisma generate"
+    "postinstall": "prisma generate",
+    "offline:start": "node scripts/offline/start.mjs",
+    "offline:build": "node scripts/offline/build-package.mjs",
+    "offline:seed": "OFFLINE_MODE=true node --import tsx prisma/seed.ts",
+    "offline:exe": "node scripts/offline/build-exe.mjs win-x64",
+    "offline:exe:linux": "node scripts/offline/build-exe.mjs linux-x64"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
   },
   "dependencies": {
     "@auth/prisma-adapter": "^2.11.3",
+    "@electric-sql/pglite": "^0.4.3",
     "@prisma/adapter-pg": "^7.9.1",
     "@prisma/client": "^7.9.1",
     "bcryptjs": "^3.0.3",
     "dotenv": "^17.4.2",
     "next": "16.3.0",
     "next-auth": "^5.0.0-beta.32",
+    "open": "^11.0.0",
     "pg": "^8.22.0",
+    "pglite-prisma-adapter": "^0.7.2",
     "react": "19.2.8",
     "react-dom": "19.2.8",
     "xlsx": "^0.18.5",
@@ -41,6 +49,8 @@
     "@types/xlsx": "^0.0.35",
     "eslint": "^9",
     "eslint-config-next": "16.3.0",
+    "fflate": "^0.8.3",
+    "postject": "^1.0.0-alpha.6",
     "prisma": "^7.9.1",
     "tailwindcss": "^4",
     "tsx": "^4.23.5",
