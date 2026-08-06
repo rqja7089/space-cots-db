@@ -15,7 +15,9 @@
     "postinstall": "prisma generate",
     "offline:start": "node scripts/offline/start.mjs",
     "offline:build": "node scripts/offline/build-package.mjs",
-    "offline:seed": "OFFLINE_MODE=true node --import tsx prisma/seed.ts"
+    "offline:seed": "OFFLINE_MODE=true node --import tsx prisma/seed.ts",
+    "offline:exe": "node scripts/offline/build-exe.mjs win-x64",
+    "offline:exe:linux": "node scripts/offline/build-exe.mjs linux-x64"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
@@ -47,6 +49,8 @@
     "@types/xlsx": "^0.0.35",
     "eslint": "^9",
     "eslint-config-next": "16.3.0",
+    "fflate": "^0.8.3",
+    "postject": "^1.0.0-alpha.6",
     "prisma": "^7.9.1",
     "tailwindcss": "^4",
     "tsx": "^4.23.5",
